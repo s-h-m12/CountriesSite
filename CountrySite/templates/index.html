@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Справочник стран</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.0/dist/css/uikit.min.css">
+    <!-- Стиль страницы -->
+    <style>
+        .uk-card {
+            margin-bottom: 30px;
+            height: 100%;
+        }
+        .custom-grid {
+            margin: 0 -15px;
+        }
+        .page-header {
+            background-color: #ADD8E6;
+            padding: 30px 0;
+        }
+        .search-container {
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .button-container {
+            margin-top: 20px;
+        }
+        .search-results-info {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Шапка с заголовком и поиском -->
+<div class="page-header">
+    <div class="uk-container">
+        <h1 class="uk-text-center">Справочник стран</h1>
+
+        <!-- Поисковое поле -->
+        <div class="search-container">
+            <form action="{% url 'index' %}" method="get" class="uk-search uk-search-default uk-width-1-1">
+                <div class="uk-inline uk-width-1-1">
+                    <span class="uk-form-icon"></span>
+                    <input class="uk-search-input uk-form-large"
+                           type="search"
+                           name="q"
+                           placeholder=""
+                           value="{{ search_country }}"
+                           required>
+                </div>
+                <div class="button-container uk-text-center">
+                    <button type="submit" class="uk-button uk-button-primary uk-button-large">
+                        <span uk-icon="search"></span> Найти
+                    </button>
+
+                    {% if search_country %}
+                    <a href="{% url 'index' %}" class="uk-button uk-button-default uk-button-large">
+                        <span uk-icon="close"></span> Сбросить
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'filterer' %}" class="uk-button uk-button-secondary uk-button-large">
+                        <span uk-icon="filter"></span> Фильтр
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Основной контент с карточками -->
+<div class="uk-container uk-margin-large-top">
+
+    <!-- Информация о результатах поиска -->
+    {% if search_country %}
+    <div class="search-results-info uk-text-center">
+        <h3>
+            {% if countries %}
+                Найдено стран: {{ countries.count }}
+            {% else %}
+                Страны не найдены
+            {% endif %}
+        </h3>
+        <p>По запросу: "<strong>{{ search_country }}</strong>"</p>
+    </div>
+    {% endif %}
+
+    <!-- Сетка с 3 колонками -->
+    <div class="uk-grid uk-grid-medium uk-child-width-1-1@s uk-child-width-1-2@m uk-child-width-1-3@l custom-grid" uk-grid>
+
+        {% for country in countries %}
+        <div>
+            <div class="uk-card uk-card-secondary uk-card-body uk-text-center">
+                <h3 class="uk-card-title">{{ country.name }}</h3>
+                <p><strong>Столица:</strong> {{ country.capital }}</p>
+                <p><strong>Население:</strong> {{ country.population }}</p>
+                <p><strong>Площадь:</strong> {{ country.area }} км²</p>
+            </div>
+        </div>
+        {% empty %}
+        {% if search_country %}
+        <div class="uk-width-1-1">
+            <div class="uk-text-center uk-card uk-card-default uk-card-body">
+                <h3>Ничего не найдено</h3>
+                <p>Попробуйте изменить поисковый запрос</p>
+                <a href="{% url 'index' %}" class="uk-button uk-button-primary">Показать все страны</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="uk-width-1-1">
+            <div class="uk-text-center uk-card uk-card-default uk-card-body">
+                <h3>Нет стран для отображения</h3>
+                <p>База данных стран пуста</p>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Подключение JavaScript UIKit -->
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.16.0/dist/js/uikit.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.16.0/dist/js/uikit-icons.min.js"></script>
+
+</body>
+</html>
